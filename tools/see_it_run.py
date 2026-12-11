@@ -4,8 +4,8 @@
 
 1. tests/check.py (410 games in LibreOffice, 120 in the formula evaluator) and tests/mutation_check.py (three wrong
    versions must be caught), in the ubuntu:24.04 Docker image with LibreOffice. This rebuilds excel-dungeon.xlsx.
-2. On Windows with Microsoft 365 Excel and pywin32: the 410 games in a hidden Excel (tests/excel_check.py --all) and
-   the Power Query (tests/powerquery_check.py). Elsewhere (GitHub Actions) these are reported as not run.
+2. On Windows with Microsoft 365 Excel and pywin32: the 410 games in a hidden Excel (tests/excel_check.py --all),
+   the Power Query (tests/powerquery_check.py) and the macros of excel-dungeon.xlsm (tests/macro_check.py). Elsewhere (GitHub Actions) these are reported as not run.
 
 Needs Docker. Exit code 1 when a check fails.
 """
@@ -57,6 +57,11 @@ def excel():
     print("\n".join("     " + line for line in said.splitlines()[:-1]))
     check("real Excel: the Power Query loads a level that then plays correctly, and refuses a broken one",
           pq.returncode == 0, said.splitlines()[-1] if said else "")
+    mac = subprocess.run([sys.executable, str(ROOT / "tests" / "macro_check.py")], capture_output=True, timeout=600)
+    said = mac.stdout.decode("utf-8", "replace").strip()
+    print("\n".join("     " + line for line in said.splitlines()[:-1]))
+    check("real Excel: every macro of excel-dungeon.xlsm does what the README says", mac.returncode == 0,
+          said.splitlines()[-1] if said else "")
     stored = json.loads((ROOT / "results" / "excel.json").read_text(encoding="utf-8"))
     check("results/excel.json records the run", stored["games"] == 410 and stored["matching"] == 410, f"Excel {stored['excel_version']}")
 

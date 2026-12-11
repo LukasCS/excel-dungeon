@@ -2,7 +2,7 @@
  "excel_version": "16.0",
  "games": 410,
  "matching": 410,
- "seconds": 22.7,
+ "seconds": 32.0,
  "checked": [
   "LAMBDA state (DG_RUN)",
   "LAMBDA full map (MAKEARRAY)",

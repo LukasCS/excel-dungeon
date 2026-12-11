@@ -1,0 +1,65 @@
+{
+ "excel_version": "16.0",
+ "checks": [
+  {
+   "check": "excel-dungeon.xlsm holds the macros, excel-dungeon.xlsx holds none",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "7 buttons on the Dungeon sheet, each calling a macro of the workbook",
+   "passed": true,
+   "detail": "Button Down: DG_Down, Button Left: DG_Left, Button Load level: DG_LoadLevel, Button New game: DG_NewGame, Button Right: DG_Right, Button Undo: DG_Undo, Button Up: DG_Up"
+  },
+  {
+   "check": "arrow keys are taken over on the Dungeon sheet only (Map: off, Dungeon: on, Speedrun: off)",
+   "passed": true,
+   "detail": "(False, True, False)"
+  },
+  {
+   "check": "the 72-move solution, one button macro per move, escapes with score 80 and the map matches the rules",
+   "passed": true,
+   "detail": "72 moves, status 'You escaped! Score: 80'"
+  },
+  {
+   "check": "a move after the game ended is not added",
+   "passed": true,
+   "detail": "72"
+  },
+  {
+   "check": "Undo takes back the last move (the game is open again)",
+   "passed": true,
+   "detail": "Exploring"
+  },
+  {
+   "check": "New game empties the moves and the turn counter",
+   "passed": true,
+   "detail": "0.0"
+  },
+  {
+   "check": "no move is added past 400 moves",
+   "passed": true,
+   "detail": "400"
+  },
+  {
+   "check": "Load level reads a second level into the Map sheet and starts a new game; it plays like the rules",
+   "passed": true,
+   "detail": "'', turn 30, HP 10"
+  },
+  {
+   "check": "and the LAMBDA engine agrees",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "6 bad level files are refused with a message and the map stays as it was",
+   "passed": true,
+   "detail": "6 of 6"
+  },
+  {
+   "check": "no macro caught an error during the run",
+   "passed": true,
+   "detail": ""
+  }
+ ]
+}
