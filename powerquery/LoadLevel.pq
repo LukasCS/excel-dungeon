@@ -1,8 +1,7 @@
-// LoadLevel: reads a level text file into the Map sheet of Excel Dungeon.
+// LoadLevel: reads a level text file as a table; paste its 14 rows as values into Map!A2 (docs/POWER-QUERY.md).
 // The file path comes from the named cell LevelPath (Map!A22).
 // A level is 14 lines of 24 characters; see levels/level1.txt and the legend on the Map sheet.
-// This query was written for Excel's Power Query and has NOT been run:
-// no Power Query engine is available where the workbook was built and tested.
+// Run in real Excel (Microsoft 365) on 2026-12-11 by tests/powerquery_check.py: 5 of 5 checks.
 let
     PathCell = Excel.CurrentWorkbook(){[Name = "LevelPath"]}[Content],
     FilePath = Text.Trim(Text.From(PathCell{0}[Column1])),

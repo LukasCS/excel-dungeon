@@ -24,7 +24,7 @@ MAP_TOP = 6  # Dungeon sheet row of map row 1
 MAP_LEFT = 1  # Dungeon sheet column (0-based) of map column 1, i.e. column B
 
 
-FUTURE = ["LAMBDA", "LET", "REDUCE", "SEQUENCE", "MAKEARRAY"]
+FUTURE = ["LAMBDA", "LET", "REDUCE", "SEQUENCE", "MAKEARRAY", "HSTACK"]
 PARAMS = ["st", "rr", "cc", "sr", "sc", "t", "key", "mv", "m", "ok", "tr", "tc", "act", "hp", "gold", "keys",
           "won", "nr", "nc", "vis", "clr", "msg", "moves", "acc", "s"]
 
@@ -259,7 +259,7 @@ def build(map_path, out_path, moves=""):
              'IF(AND(ISNUMBER(FIND(t,"goD")),ISNUMBER(FIND(key,INDEX(st,9)))),".",t)))))')
     s_start = ('LET(sr,SUMPRODUCT((MapTiles="@")*(ROW(MapTiles)-ROW(Map!$A$2)+1)),'
                'sc,SUMPRODUCT((MapTiles="@")*(COLUMN(MapTiles)-COLUMN(Map!$A$2)+1)),'
-               f'CHOOSE({{1,2,3,4,5,6,7,8,9,10}},sr,sc,{START_HP},0,0,0,0,"|"&sr&","&sc&"|","|","Find the stairs (>)"))')
+               f'HSTACK(sr,sc,{START_HP},0,0,0,0,"|"&sr&","&sc&"|","|","Find the stairs (>)"))')
     s_step = (
         'LAMBDA(st,mv,LET(m,UPPER(mv),'
         'ok,AND(OR(m="U",m="D",m="L",m="R"),INDEX(st,3)>0,INDEX(st,6)=0),'
@@ -279,7 +279,7 @@ def build(map_path, out_path, moves=""):
         'msg,IF(hp<=0,"You died.",IF(act="wall","A wall.",IF(act="fight","You beat the "&IF(t="g","goblin","orc")&" and lose "&IF(t="g",2,4)&" HP.",'
         'IF(act="unlock","You unlock the door.",IF(act="locked","Locked. Find a key.",IF(t="$","+10 gold.",IF(t="k","You pick up a key.",'
         'IF(t="+","A potion: +4 HP.",IF(t="^","A trap! -3 HP.",IF(t=">","You escape the dungeon!","")))))))))),'
-        'IF(act="",st,CHOOSE({1,2,3,4,5,6,7,8,9,10},nr,nc,hp,gold,keys,won,INDEX(st,7)+1,vis,clr,msg))))'
+        'IF(act="",st,HSTACK(nr,nc,hp,gold,keys,won,INDEX(st,7)+1,vis,clr,msg))))'
     )
     s_run = ('LAMBDA(moves,IF(LEN(moves)=0,DG_START,'
              'REDUCE(DG_START,MID(moves,SEQUENCE(LEN(moves)),1),LAMBDA(acc,mv,DG_STEP(acc,mv)))))')

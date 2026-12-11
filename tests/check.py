@@ -29,6 +29,7 @@ import build_workbook  # noqa: E402
 from dungeon.reference import (COLS, DIRS, ROWS, engine_rows, load_map, new_state, path,  # noqa: E402
                                run, step, view)
 from mini_excel import Evaluator  # noqa: E402
+from games import make_games  # noqa: E402
 
 QUICK = "--quick" in sys.argv
 passed = failed = 0
@@ -70,39 +71,8 @@ check(run(grid, "DDDRRRRRUUURRRRDDDDRRRDDLLLLLUUDDRRRRRDDDRRURRDDDLLLLLLUUULLLDD
       "the stored losing route dies")
 
 
-HAZARDS = [(r + 1, c + 1) for r in range(ROWS) for c in range(COLS) if grid[r][c] in "go^Dk+"]
-
-
-def random_game(rng, length):
-    """A walk that heads for random squares, so it fights, unlocks, dies and wins."""
-    st, moves = new_state(grid), ""
-    greedy = "#+" if rng.random() < 0.5 else "#"  # half the walks never drink potions
-    while len(moves) < length and st["hp"] > 0 and not st["won"]:
-        if rng.random() < 0.15:
-            m = rng.choice("UDLRx ")
-            moves += m
-            st = step(grid, st, m)
-            continue
-        if rng.random() < 0.5:
-            target = rng.choice(HAZARDS)
-        else:
-            target = (rng.randint(2, ROWS - 1), rng.randint(2, COLS - 1))
-        p = path(grid, (st["r"], st["c"]), target, avoid=greedy)
-        for m in (p or "")[: length - len(moves)]:
-            moves += m.lower() if rng.random() < 0.05 else m
-            st = step(grid, st, m)
-            if st["hp"] <= 0 or st["won"]:
-                break
-    if rng.random() < 0.3:
-        moves += "".join(rng.choice("UDLR") for _ in range(5))  # moves after the end are ignored
-    return moves[:build_workbook.MAX_MOVES]
-
-
-rng = random.Random(45)
 n_lo = 60 if QUICK else 400
-DEATH = "DDDRRRRRUUURRRRDDDDRRRDDLLLLLUUDDRRRRRDDDRRURRDDDLLLLLLUUULLLDDLDLLL"
-games = ["", "U", "DDDRRR", SOLUTION, SOLUTION + "LLL", "DDDRRRR" * 3, "dddrrr", "D D X R", DEATH, DEATH + "UUUR"]
-games += [random_game(rng, rng.choice([20, 60, 150, 400])) for _ in range(n_lo)]
+games = make_games(grid, SOLUTION, n_lo)  # the same games tests/excel_check.py plays in real Excel
 endings = {"won": 0, "died": 0, "neither": 0}
 for g in games:
     e = run(grid, g)

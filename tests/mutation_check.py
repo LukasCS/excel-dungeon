@@ -13,14 +13,16 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MUTATIONS = [
-    ("plain-formula engine", '{P("M")}-IF({R("J")}="g",2,4)', '{P("M")}-IF({R("J")}="g",3,4)'),
-    ("LAMBDA engine", 'INDEX(st,3)-IF(t="g",2,4)', 'INDEX(st,3)-IF(t="g",3,4)'),
+    ("plain-formula engine with a 3-HP goblin", '{P("M")}-IF({R("J")}="g",2,4)', '{P("M")}-IF({R("J")}="g",3,4)'),
+    ("LAMBDA engine with a 3-HP goblin", 'INDEX(st,3)-IF(t="g",2,4)', 'INDEX(st,3)-IF(t="g",3,4)'),
+    # The first LAMBDA state, which failed in real Excel: CHOOSE gives #VALUE! for text over 255 characters.
+    ("LAMBDA state built with CHOOSE instead of HSTACK", 'IF(act="",st,HSTACK(nr,', 'IF(act="",st,CHOOSE({1,2,3,4,5,6,7,8,9,10},nr,'),
 ]
 all_caught = True
 for label, old, new in MUTATIONS:
     tmp = tempfile.mkdtemp(prefix="dungeon-mutant-")
     copy = os.path.join(tmp, "repo")
-    shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.xlsx"))
+    shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".git", ".venv", "__pycache__", "*.xlsx"))
     src = os.path.join(copy, "build_workbook.py")
     text = open(src).read()
     if text.count(old) != 1:
@@ -32,7 +34,7 @@ for label, old, new in MUTATIONS:
     summary = [line for line in r.stdout.splitlines() if "matching" in line or "passed" in line]
     caught = r.returncode != 0
     all_caught &= caught
-    print(f"{label} with a 3-HP goblin: {'caught' if caught else 'NOT caught'}")
+    print(f"{label}: {'caught' if caught else 'NOT caught'}")
     for line in summary:
         print("   ", line.strip())
     shutil.rmtree(tmp, ignore_errors=True)

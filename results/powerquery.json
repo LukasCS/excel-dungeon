@@ -1,0 +1,30 @@
+{
+ "excel_version": "16.0",
+ "checks": [
+  {
+   "check": "the query reads the level file named in LevelPath: 14 rows of 24 cells on the Level sheet",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "nothing on the Map sheet moved",
+   "passed": true,
+   "detail": "=Map!$A$2:$X$15"
+  },
+  {
+   "check": "pasted into Map!A2, the game plays the new level: the fogged map matches the reference rules",
+   "passed": true,
+   "detail": "30 moves, turn 30, HP 10"
+  },
+  {
+   "check": "and the LAMBDA engine on the Speedrun sheet agrees",
+   "passed": true,
+   "detail": ""
+  },
+  {
+   "check": "a level with 13 lines is refused with the query's own message, and the table keeps the last level",
+   "passed": true,
+   "detail": "oft Excel', '[Expression.Error] The level must have 14 lines; this file has 13.', 'xlmain11.chm', 0, -2146827284), None)"
+  }
+ ]
+}

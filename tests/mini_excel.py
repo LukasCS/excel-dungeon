@@ -432,7 +432,16 @@ class Evaluator:
         if fn == "CHOOSE":
             idx = self.deref(E(0))
             options = [self.scalar(E(k)) for k in range(1, len(args))]
+            if isinstance(idx, Arr):
+                # Measured in Excel 365 (16.0) on 2026-12-11: CHOOSE with an array of indexes gives #VALUE! for
+                # any text longer than 255 characters. This is what broke the first LAMBDA engine in real Excel.
+                options = [XlError("#VALUE!") if isinstance(o, str) and len(o) > 255 else o for o in options]
             return self.lift(lambda i: options[int(num_of(i)) - 1], idx)
+        if fn == "HSTACK":
+            parts = [self.deref(E(k)) for k in range(len(args))]
+            if all(not isinstance(p, Arr) for p in parts):
+                return Arr([parts])
+            raise XlError("#N/A")  # only scalars are used in this workbook
         if fn == "INDEX":
             a = self.deref(E(0))
             if not isinstance(a, Arr):

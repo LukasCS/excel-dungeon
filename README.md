@@ -44,31 +44,38 @@ Named LAMBDA functions (Formulas > Name Manager):
 The `Speedrun` sheet also has a cell that compares the LAMBDA result with the
 `Engine` sheet and says whether the two engines agree.
 
-Power Query: `powerquery/LoadLevel.pq` loads a level text file into the `Map`
-sheet. Steps are in [docs/POWER-QUERY.md](docs/POWER-QUERY.md).
+Power Query: `powerquery/LoadLevel.pq` loads a level text file as a table, whose rows
+are pasted into the `Map` sheet. Steps are in [docs/POWER-QUERY.md](docs/POWER-QUERY.md).
 
-Macros: none. I could not build or test a VBA project here, so the file has no
-macros and opens without a security prompt.
+Macros: none yet. The file has no VBA project and opens without a security prompt.
 
 ## What was tested, and how
 
-`python3 tests/check.py` runs everything below. Numbers are from the last full run.
+`python tools/see_it_run.py` runs everything below: `tests/check.py` and `tests/mutation_check.py` in the
+`ubuntu:24.04` Docker image with LibreOffice, then, on Windows with Excel, `tests/excel_check.py --all` and
+`tests/powerquery_check.py` in a hidden Excel. Numbers are from the run on 2026-12-11 on a Windows laptop.
 
 | Part | How it was tested | Result |
 |---|---|---|
 | Plain-formula engine (`Engine` and `Dungeon` sheets) | LibreOffice Calc 24.2 (headless, driven from Python) recalculates the file for each game; every `Engine` cell (400 moves x 21 columns), every map cell and the status line are compared with a separate Python version of the rules (`dungeon/reference.py`) | 410 of 410 games match |
-| LAMBDA layer (`Speedrun` sheet and the `DG_*` names) | The formulas stored in the file are run by `tests/mini_excel.py`, a small evaluator written for this project that follows Excel's rules for the functions used. LibreOffice 24.2 cannot run `LAMBDA`, `LET` or `REDUCE`, and Excel was not available | 120 of 120 games match |
-| Power Query (`LoadLevel.pq`) | Not run. No Power Query engine was available | untested |
+| Both engines in real Excel | `tests/excel_check.py` plays the same 410 games in Microsoft 365 Excel (16.0): the LAMBDA state and full map on the `Speedrun` sheet, the fogged map of the cell engine, and the "both engines agree" cell | 410 of 410 games match |
+| LAMBDA layer, without Excel | The formulas stored in the file are run by `tests/mini_excel.py`, a small evaluator written for this project (LibreOffice 24.2 cannot run `LAMBDA`, `LET` or `REDUCE`) | 120 of 120 games match |
+| Power Query (`LoadLevel.pq`) | `tests/powerquery_check.py` adds the query in real Excel, loads a second level, pastes it into the `Map` sheet and plays it in both engines; a broken level file must be refused | 5 of 5 checks |
 | The tests themselves | `tests/mutation_check.py` changes a goblin's cost from 2 HP to 3 HP, once in each engine, and runs the quick check | both changes caught (3 of 70 and 7 of 25 games still match) |
+
+The first version of the LAMBDA layer passed the evaluator and failed in real Excel: 64 of 120 games
+matched. Its state was built with `CHOOSE({1,...,10}, ...)`, and Excel answers `#VALUE!` when such a
+`CHOOSE` holds text longer than 255 characters; the list of visited squares passes that length after
+about 40 moves. The state is now built with `HSTACK`, and the evaluator now copies that Excel limit, so
+it would catch the old version too.
 
 The 410 test games: 10 fixed ones (the solution, a losing route, empty input,
 lowercase letters, junk characters, moves after the game ended) and 400 random
 walks that head for random squares and for monsters, traps, doors and potions.
 By the reference rules, 7 of them win, 15 die and 388 stop partway.
 
-The LAMBDA layer has not been opened in real Excel. The evaluator is a check of
-the formula logic, not a proof that Excel gives the same answer. The full test
-run took 83 s (LibreOffice part 65 s, LAMBDA part 15 s).
+The LibreOffice part took 30.5 s, the evaluator 6.8 s, and the 410 games in real
+Excel 20.0 s.
 
 The file stores each formula's result for the shown moves, so viewers that do
 not calculate (file previews, some phone apps) still show the start of the game.
