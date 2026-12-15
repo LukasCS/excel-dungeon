@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 build/
 .venv/
+docs/excel-dungeon.xlsx
+docs/level1.solution.txt

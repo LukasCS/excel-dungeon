@@ -5,6 +5,13 @@ macro and no code inside the file. You type moves (`U`, `D`, `L`, `R`) into one
 cell, and about 8,700 formulas work out where you are, what you fought, what you
 picked up, and what part of the map you have seen.
 
+**See it: https://lukascs.github.io/excel-dungeon/** (plays in your browser: the page loads this repository's
+`excel-dungeon.xlsx` and recalculates its formulas with HyperFormula 3.5.0. Two formulas are adapted there, and the
+page says which and why; the `Speedrun` LAMBDA sheet and the macros need Excel. 50 games on the page match
+`dungeon/reference.py`, checked by `tools/check_pages.py` before every publish.)
+
+![The browser page after the stored solution: You escaped! Score: 80](docs/play.png)
+
 ![The Dungeon sheet after 40 moves](docs/screenshot.png)
 
 *Rendered by LibreOffice from the workbook after the first 40 moves of the stored solution.*
